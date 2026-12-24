@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+  <meta name="theme-color" content="#060A13" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="FX Player Pro" />
+  <title>FX Player PRO</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%23070B14'/%3E%3Ccircle cx='96' cy='96' r='56' fill='%230D1629' stroke='%2300F0FF' stroke-width='6'/%3E%3Cpath d='M80 70 L124 96 L80 122 Z' fill='%2300F0FF'/%3E%3C/svg%3E" />
+
+  <!-- Official Movi-Player Element (FFmpeg WASM + WebCodecs; no COOP/COEP headers needed) -->
+  <script type="module" src="https://moviplayer.com/dist/element.js" onerror="window.__loadMoviFallback && window.__loadMoviFallback()"></script>
+  <script>
+    window.__loadMoviFallback = function () {
+      if (document.getElementById("movi-fallback-script")) return;
+      const s = document.createElement("script");
+      s.id = "movi-fallback-script";
+      s.src = "https://cdn.jsdelivr.net/npm/movi-player/dist/element.global.js";
+      document.head.appendChild(s);
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-top: #060a13;
+      --bg-bottom: #0b1222;
+      --glass: rgba(13, 21, 39, 0.72);
+      --glass-strong: rgba(12, 20, 38, 0.9);
+      --border: rgba(0, 240, 255, 0.28);
+      --border-soft: rgba(255, 255, 255, 0.1);
+      --cyan: #00f0ff;
+      --violet: #a855f7;
+      --amber: #ffb020;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --danger: #ff4d6d;
+    }
+
+    html[data-theme="light"] {
+      --bg-top: #eff4fb;
+      --bg-bottom: #dce8f7;
+      --glass: rgba(255, 255, 255, 0.88);
+      --glass-strong: rgba(255, 255, 255, 0.96);
+      --border: rgba(0, 126, 167, 0.34);
+      --border-soft: rgba(15, 23, 42, 0.1);
+      --cyan: #007ea7;
+      --violet: #7e22ce;
+      --amber: #c26a00;
+      --text: #0f172a;
+      --muted: #475569;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: Arial, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background: linear-gradient(180deg, var(--bg-top), var(--bg-bottom));
+      min-height: 100dvh;
+      overflow-x: hidden;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: calc(env(safe-area-inset-bottom) + 18px);
+    }
+
+    html[data-theme="dark"] body::before,
+    html[data-theme="dark"] body::after {
+      content: "";
+      position: fixed;
+      pointer-events: none;
+      z-index: 0;
+      border-radius: 50%;
+      filter: blur(70px);
+    }
+    html[data-theme="dark"] body::before {
+      width: 320px; height: 320px; top: -110px; left: -90px;
+      background: rgba(0, 240, 255, 0.14);
+    }
+    html[data-theme="dark"] body::after {
+      width: 300px; height: 300px; top: 40px; right: -110px;
+      background: rgba(168, 85, 247, 0.14);
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 12px 14px 90px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .brand-icon {
+      width: 40px; height: 40px;
+      border-radius: 12px;
+      display: grid; place-items: center;
+      background: linear-gradient(135deg, rgba(0,240,255,0.22), rgba(168,85,247,0.24));
+      border: 1px solid var(--cyan);
+      flex-shrink: 0;
+    }
+
+    .brand-text { flex: 1; min-width: 0; }
+    .brand-row { display: flex; align-items: center; gap: 7px; }
+    .brand-title { font-size: 18px; font-weight: 800; letter-spacing: 0.2px; }
+    .brand-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .pro-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      color: #a5e8ff;
+      background: linear-gradient(90deg, rgba(11, 43, 61, 0.92), rgba(8, 34, 54, 0.92));
+      border: 1px solid rgba(56, 189, 248, 0.65);
+    }
+
+    .icon-btn {
+      width: 38px; height: 38px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--glass);
+      color: var(--text);
+      display: grid; place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .icon-btn:active { transform: scale(0.95); }
+
+    /* Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      padding: 4px;
+      border-radius: 14px;
+      background: var(--glass);
+      border: 1px solid var(--border-soft);
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      border-radius: 10px;
+      padding: 7px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    @media (min-width: 620px) {
+      .tab-btn { flex-direction: row; justify-content: center; gap: 6px; font-size: 12px; padding: 9px 6px; }
+    }
+    .tab-btn.active {
+      color: var(--text);
+      background: linear-gradient(90deg, rgba(0,240,255,0.2), rgba(168,85,247,0.2));
+      border-color: var(--border);
+    }
+    .tab-btn.active svg { stroke: var(--cyan); }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* Cards & Buttons */
+    .card {
+      background: var(--glass);
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 12px;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    .card.neon { border-color: var(--border); }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--glass);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 9px 13px;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .btn.primary {
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.24), rgba(168, 85, 247, 0.28));
+      border-color: var(--cyan);
+    }
+    .btn.violet { border-color: var(--violet); }
+    .btn.amber { border-color: var(--amber); color: var(--amber); }
+    .btn.sm { padding: 6px 10px; font-size: 11px; border-radius: 10px; }
+    .btn:active { transform: scale(0.97); }
+
+    /* Video Stage */
+    .video-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #02040a;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+    movi-player {
+      display: block;
+      width: 100%;
+      height: 100%;
+      --movi-primary-color: #00f0ff;
+      --movi-progress-color: #00f0ff;
+      --movi-bg-color: rgba(6, 10, 19, 0.65);
+      --movi-text-color: #ffffff;
+    }
+    .empty-stage {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      gap: 10px;
+      background: radial-gradient(circle at center, rgba(0,240,255,0.08), rgba(4,7,15,0.92));
+      color: #f1f5f9;
+      cursor: pointer;
+    }
+    .empty-stage p { margin: 0; font-size: 12px; color: #94a3b8; max-width: 360px; }
+
+    .meta-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .meta-title {
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .badge {
+      padding: 3px 8px;
+      border-radius: 8px;
+      font-size: 10px;
+      font-weight: 700;
+      background: rgba(0, 240, 255, 0.14);
+      border: 1px solid var(--border);
+      color: var(--cyan);
+      white-space: nowrap;
+    }
+
+    .toolbar-scroll {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .toolbar-scroll::-webkit-scrollbar { display: none; }
+
+    select.glass-select, input.glass-input {
+      background: var(--glass-strong);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 12px;
+      outline: none;
+    }
+    input.glass-input { width: 100%; padding: 10px 12px; border-radius: 12px; }
+
+    /* Media List */
+    .list-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--glass);
+      border: 1px solid var(--border-soft);
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+    .list-item.active {
+      border-color: var(--cyan);
+      background: linear-gradient(90deg, rgba(0,240,255,0.14), rgba(168,85,247,0.12));
+    }
+    .item-icon {
+      width: 40px; height: 40px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, rgba(0,240,255,0.16), rgba(168,85,247,0.2));
+      display: grid; place-items: center;
+      flex-shrink: 0;
+    }
+    .item-info { flex: 1; min-width: 0; }
+    .item-title {
+      font-size: 13px; font-weight: 700;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .item-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    /* Audio Player */
+    .audio-hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+    }
+    .art-disc {
+      width: 118px; height: 118px;
+      border-radius: 26px;
+      background: linear-gradient(135deg, #0d1d38, #241342);
+      border: 1.5px solid var(--cyan);
+      box-shadow: 0 0 28px rgba(0, 240, 255, 0.22);
+      display: grid; place-items: center;
+    }
+
+    .scrubber-wrap { width: 100%; }
+    input[type="range"].glow-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.35);
+      outline: none;
+    }
+    input[type="range"].glow-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 15px; height: 15px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.85);
+      border: 2px solid #e8fdff;
+      cursor: pointer;
+    }
+    .time-row {
+      display: flex; justify-content: space-between;
+      font-size: 11px; color: var(--muted); margin-top: 5px;
+    }
+
+    .transport {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin: 8px 0;
+    }
+    .play-main {
+      width: 56px; height: 56px;
+      border-radius: 18px;
+      border: 1.5px solid var(--cyan);
+      background: linear-gradient(135deg, rgba(13,76,102,0.9), rgba(91,46,138,0.9));
+      color: #fff;
+      display: grid; place-items: center;
+      box-shadow: 0 0 20px rgba(0, 240, 255, 0.32);
+      cursor: pointer;
+    }
+    .t-btn {
+      width: 38px; height: 38px;
+      border-radius: 11px;
+      border: 1px solid var(--border-soft);
+      background: var(--glass);
+      color: var(--text);
+      display: grid; place-items: center;
+      cursor: pointer;
+    }
+    .t-btn.on { border-color: var(--cyan); color: var(--cyan); }
+
+    .eq-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px 14px;
+      margin-top: 10px;
+    }
+    @media (min-width: 620px) { .eq-grid { grid-template-columns: repeat(5, 1fr); } }
+    .eq-band { font-size: 11px; }
+    .eq-label { display: flex; justify-content: space-between; color: var(--muted); margin-bottom: 3px; }
+
+    /* Feature List (About) */
+    .feat-row { display: flex; gap: 11px; align-items: flex-start; margin-top: 11px; }
+    .feat-icon {
+      width: 32px; height: 32px; border-radius: 9px;
+      background: rgba(0,240,255,0.14);
+      border: 1px solid var(--border);
+      display: grid; place-items: center; flex-shrink: 0;
+    }
+    .feat-title { font-size: 13px; font-weight: 700; }
+    .feat-desc { font-size: 12px; color: var(--muted); line-height: 1.45; margin-top: 2px; }
+
+    /* Mini Bar */
+    .mini-bar {
+      position: fixed;
+      left: 12px; right: 12px;
+      bottom: calc(env(safe-area-inset-bottom) + 12px);
+      max-width: 952px;
+      margin: 0 auto;
+      background: var(--glass-strong);
+      border: 1px solid var(--cyan);
+      border-radius: 16px;
+      padding: 8px 10px;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      z-index: 30;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+    .mini-bar.show { display: flex; }
+
+    .toast {
+      position: fixed;
+      left: 50%; transform: translateX(-50%);
+      bottom: calc(env(safe-area-inset-bottom) + 76px);
+      background: rgba(6, 11, 23, 0.94);
+      border: 1px solid var(--cyan);
+      color: #e8fdff;
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      z-index: 50;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .toast.show { opacity: 1; }
+
+    .footer {
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 18px;
+      opacity: 0.78;
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="appRoot">
+    <!-- Header -->
+    <header class="header">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2.4" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4" fill="var(--cyan)"/></svg>
+      </div>
+      <div class="brand-text">
+        <div class="brand-row">
+          <span class="brand-title">FX Player</span>
+          <span class="pro-pill">PRO</span>
+        </div>
+        <div class="brand-sub" id="statusSub">Local MKV, 4K &amp; Hi-Fi Audio • Zero Upload</div>
+      </div>
+      <button class="icon-btn" id="themeToggleBtn" title="Toggle Day / Night Theme" aria-label="Toggle Theme">
+        <svg id="themeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </button>
+      <button class="icon-btn" id="quickOpenBtn" title="Open Video or Audio" aria-label="Open Media">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+      </button>
+    </header>
+
+    <!-- Swipeable 4-Tab Bar -->
+    <nav class="tabs" id="tabBar">
+      <button class="tab-btn active" data-tab="video">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><polygon points="10 9 15 12 10 15 10 9"/></svg>
+        <span>Video</span>
+      </button>
+      <button class="tab-btn" data-tab="audio">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        <span>Audio</span>
+      </button>
+      <button class="tab-btn" data-tab="stream">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        <span>Stream</span>
+      </button>
+      <button class="tab-btn" data-tab="about">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        <span>About</span>
+      </button>
+    </nav>
+
+    <!-- Hidden File Inputs -->
+    <input type="file" id="videoFileInput" hidden multiple accept="video/*,.mkv,.avi,.mov,.ts,.m2ts,.webm,.mp4,.m4v,.flv,.wmv" />
+    <input type="file" id="audioFileInput" hidden multiple accept="audio/*,.mp3,.m4a,.aac,.flac,.wav,.ogg,.opus" />
+    <input type="file" id="subFileInput" hidden accept=".srt,.vtt,.ass,.ssa" />
+
+    <!-- PANEL 1: VIDEO -->
+    <section class="panel active" id="panel-video">
+      <div class="card neon">
+        <div class="video-stage" id="videoDropZone">
+          <movi-player id="moviPlayer" controls sw="auto" fallback="native" playsinline></movi-player>
+          <div class="empty-stage" id="emptyVideoStage">
+            <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#00F0FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="#00F0FF"/></svg>
+            <strong>Tap to Load Videos (MKV, MP4, HEVC, AV1)</strong>
+            <p>Plays directly on your device with multi-audio and subtitles — files never upload to any server.</p>
+          </div>
+        </div>
+
+        <div class="meta-bar">
+          <div class="meta-title" id="videoTitle">No video loaded</div>
+          <span class="badge" id="decoderBadge">AUTO</span>
+        </div>
+
+        <div class="toolbar-scroll">
+          <button class="btn primary sm" id="loadVideosBtn">Load Videos</button>
+          <button class="btn sm" id="loadSubBtn">+ Subtitle (.srt/.vtt)</button>
+          <button class="btn sm" id="subMinusBtn">Sub -0.1s</button>
+          <button class="btn sm" id="subPlusBtn">Sub +0.1s</button>
+          <button class="btn sm" id="decoderToggleBtn">Decoder: Auto</button>
+          <button class="btn sm" id="aspectBtn">Fit: Contain</button>
+          <button class="btn sm" id="videoSpeedBtn">1x</button>
+          <select class="glass-select" id="audioTrackSelect" title="Audio Tracks" style="display:none;"></select>
+        </div>
+      </div>
+
+      <div class="card" id="videoQueueCard" style="display:none;">
+        <div class="meta-bar" style="margin-bottom:8px;">
+          <strong style="font-size:12px;color:var(--cyan);">SESSION VIDEO QUEUE</strong>
+          <span class="item-sub" id="videoQueueCount">0 files</span>
+        </div>
+        <div id="videoQueueList"></div>
+      </div>
+    </section>
+
+    <!-- PANEL 2: AUDIO -->
+    <section class="panel" id="panel-audio">
+      <div class="card neon">
+        <div class="audio-hero">
+          <div class="art-disc">
+            <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#00F0FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          </div>
+          <div style="width:100%;">
+            <div class="meta-title" id="audioTitle" style="font-size:16px;">No audio loaded</div>
+            <div class="item-sub" id="audioSub">Pick MP3, M4A, FLAC, WAV, or OGG files</div>
+          </div>
+
+          <div class="scrubber-wrap">
+            <input type="range" id="audioScrubber" class="glow-range" min="0" max="100" value="0" step="0.1" />
+            <div class="time-row">
+              <span id="audioCurTime">00:00</span>
+              <span id="audioDurTime">00:00</span>
+            </div>
+          </div>
+
+          <div class="transport">
+            <button class="t-btn" id="shuffleBtn" title="Shuffle">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+            </button>
+            <button class="t-btn" id="audioPrevBtn" title="Previous">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5"/></svg>
+            </button>
+            <button class="play-main" id="audioPlayBtn" title="Play / Pause">
+              <svg id="audioPlayIcon" width="24" height="24" viewBox="0 0 24 24" fill="#fff"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            </button>
+            <button class="t-btn" id="audioNextBtn" title="Next">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+            </button>
+            <button class="t-btn" id="repeatBtn" title="Repeat Mode">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+            </button>
+          </div>
+
+          <div class="btn-row" style="justify-content:center;">
+            <button class="btn primary sm" id="loadAudioBtn">Load Audio Files</button>
+            <button class="btn violet sm" id="audioSpeedBtn">1x</button>
+            <button class="btn amber sm" id="boostBtn">Boost: 100%</button>
+            <button class="btn sm" id="sleepBtn">Sleep: Off</button>
+            <button class="btn sm" id="toggleEqBtn">10-Band EQ</button>
+          </div>
+        </div>
+
+        <!-- 10-Band EQ Drawer -->
+        <div id="eqDrawer" style="display:none;margin-top:14px;padding-top:12px;border-top:1px solid var(--border-soft);">
+          <div class="toolbar-scroll" id="eqPresets"></div>
+          <div class="eq-grid" id="eqSliders"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="meta-bar" style="margin-bottom:8px;">
+          <strong style="font-size:12px;color:var(--cyan);">AUDIO QUEUE</strong>
+          <span class="item-sub" id="audioQueueCount">0 tracks</span>
+        </div>
+        <div id="audioQueueList">
+          <div class="item-sub">Tap "Load Audio Files" to add songs or podcasts.</div>
+        </div>
+      </div>
+      <audio id="audioEl" playsinline></audio>
+    </section>
+
+    <!-- PANEL 3: STREAM -->
+    <section class="panel" id="panel-stream">
+      <div class="card neon">
+        <strong style="font-size:13px;color:var(--cyan);">OPEN NETWORK STREAM</strong>
+        <p class="item-sub" style="margin:6px 0 12px;">Paste any direct MP4, MKV, HLS (.m3u8), or DASH (.mpd) link for instant browser playback.</p>
+        <div style="display:flex;flex-direction:column;gap:9px;">
+          <input class="glass-input" id="streamUrlInput" type="url" placeholder="https://example.com/stream.m3u8" />
+          <input class="glass-input" id="streamTitleInput" type="text" placeholder="Stream title (optional)" />
+          <div class="btn-row">
+            <button class="btn primary" id="playStreamBtn">Play Stream</button>
+            <button class="btn sm" id="clearStreamsBtn">Clear History</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <strong style="font-size:12px;color:var(--cyan);">RECENT STREAMS</strong>
+        <div id="recentStreamsList" style="margin-top:10px;"></div>
+      </div>
+    </section>
+
+    <!-- PANEL 4: ABOUT (User-Focused Only) -->
+    <section class="panel" id="panel-about">
+      <div class="card neon">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div class="brand-icon" style="width:48px;height:48px;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2.2"><polygon points="6 4 20 12 6 20 6 4" fill="var(--cyan)"/></svg>
+          </div>
+          <div>
+            <div class="brand-row">
+              <strong style="font-size:18px;">FX Player</strong>
+              <span class="pro-pill">PRO</span>
+            </div>
+            <div style="font-size:11px;color:var(--cyan);font-weight:700;margin-top:3px;">Web Edition • Cinema &amp; Hi-Fi Audio</div>
+            <div class="item-sub">Fast, private media playback across iPhone, Android, and desktop — zero installs required.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <strong style="font-size:11px;color:var(--cyan);letter-spacing:0.8px;">WHY FX PLAYER PRO</strong>
+        <div class="feat-row">
+          <div class="feat-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+          <div><div class="feat-title">Play MKV &amp; High-Definition Video Instantly</div><div class="feat-desc">Enjoy movies with multiple audio languages and crisp playback right from your device.</div></div>
+        </div>
+        <div class="feat-row">
+          <div class="feat-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div>
+          <div><div class="feat-title">Dedicated Hi-Fi Audio Experience</div><div class="feat-desc">Queue songs and podcasts with shuffle, repeat modes, sleep timer, and up to 200% boost.</div></div>
+        </div>
+        <div class="feat-row">
+          <div class="feat-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/></svg></div>
+          <div><div class="feat-title">Studio 10-Band Equalizer</div><div class="feat-desc">Fine-tune bass, vocals, and treble with cinema, night, rock, and custom presets.</div></div>
+        </div>
+        <div class="feat-row">
+          <div class="feat-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="6" y1="13" x2="10" y2="13"/><line x1="14" y1="13" x2="18" y2="13"/></svg></div>
+          <div><div class="feat-title">Flexible Subtitles &amp; Network Streams</div><div class="feat-desc">Load external subtitle files, nudge sync timing live, or stream online links in one tap.</div></div>
+        </div>
+      </div>
+
+      <div class="card" style="border-color:rgba(168,85,247,0.45);">
+        <strong style="font-size:11px;color:var(--violet);letter-spacing:0.8px;">DESIGNED BY</strong>
+        <div style="font-size:15px;font-weight:800;margin-top:6px;">Mohammad Firoz Alam</div>
+        <div class="item-sub" style="margin-top:4px;line-height:1.5;">Created for viewers and listeners who want speed, elegance, and complete privacy over their personal media.</div>
+        <div style="font-size:11px;color:var(--cyan);font-weight:700;margin-top:8px;">No ads • No subscriptions • Files never leave your device.</div>
+      </div>
+    </section>
+
+    <div class="footer">Designed by: Mohammad Firoz Alam</div>
+  </div>
+
+  <!-- Floating Mini Audio Bar -->
+  <div class="mini-bar" id="miniBar">
+    <div class="item-icon" id="miniExpand" style="width:36px;height:36px;">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+    </div>
+    <div class="item-info" id="miniExpandText">
+      <div class="item-title" id="miniTitle">Audio Playing</div>
+      <div class="item-sub" id="miniSub">Tap to open player</div>
+    </div>
+    <button class="t-btn" id="miniPlayBtn" style="width:34px;height:34px;"></button>
+    <button class="t-btn" id="miniNextBtn" style="width:34px;height:34px;">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+    </button>
+    <button class="t-btn" id="miniCloseBtn" style="width:32px;height:32px;">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      const $ = (id) => document.getElementById(id);
+      const TABS = ["video", "audio", "stream", "about"];
+      let currentTab = "video";
+
+      // Toast helper
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = $("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+      }
+
+      // Theme persistence
+      function applyTheme(theme) {
+        document.documentElement.setAttribute("data-theme", theme);
+        localStorage.setItem("fx_web_theme", theme);
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute("content", theme === "dark" ? "#060A13" : "#EFF4FB");
+      }
+      applyTheme(localStorage.getItem("fx_web_theme") || "dark");
+      $("themeToggleBtn").addEventListener("click", () => {
+        const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        applyTheme(next);
+      });
+
+      // Tab Switching + Horizontal Swipe
+      function switchTab(name) {
+        currentTab = name;
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
+        document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("active", p.id === "panel-" + name));
+        updateMiniBar();
+      }
+      $("tabBar").addEventListener("click", (e) => {
+        const btn = e.target.closest(".tab-btn");
+        if (btn) switchTab(btn.dataset.tab);
+      });
+
+      let touchX = 0, touchY = 0;
+      $("appRoot").addEventListener("touchstart", (e) => {
+        if (e.target.closest("movi-player, input, select")) return;
+        touchX = e.touches[0].clientX;
+        touchY = e.touches[0].clientY;
+      }, { passive: true });
+      $("appRoot").addEventListener("touchend", (e) => {
+        if (!touchX) return;
+        const dx = e.changedTouches[0].clientX - touchX;
+        const dy = e.changedTouches[0].clientY - touchY;
+        touchX = 0;
+        if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+          const idx = TABS.indexOf(currentTab);
+          if (dx < 0 && idx < TABS.length - 1) switchTab(TABS[idx + 1]);
+          if (dx > 0 && idx > 0) switchTab(TABS[idx - 1]);
+        }
+      }, { passive: true });
+
+      $("quickOpenBtn").addEventListener("click", () => {
+        if (currentTab === "audio") $("audioFileInput").click();
+        else $("videoFileInput").click();
+      });
+
+      // ================= VIDEO ENGINE (MOVI-PLAYER) =================
+      const movi = $("moviPlayer");
+      const videoQueue = [];
+      let videoIdx = -1;
+      let subDelay = 0;
+      let swForced = false;
+      const aspects = ["contain", "cover", "fill"];
+      let aspectIdx = 0;
+      const speeds = [0.5, 0.75, 1, 1.25, 1.5, 2];
+      let vSpeedIdx = 2;
+      let activeSubUrl = null;
+
+      function formatBytes(b) {
+        if (!b) return "";
+        if (b > 1e9) return (b / 1e9).toFixed(2) + " GB";
+        return (b / 1e6).toFixed(1) + " MB";
+      }
+
+      function loadVideoEntry(entry) {
+        audioEl.pause();
+        $("emptyVideoStage").style.display = "none";
+        $("videoTitle").textContent = entry.name;
+        $("audioTrackSelect").style.display = "none";
+        subDelay = 0;
+        movi.setAttribute("subtitledelay", "0");
+        movi.querySelectorAll("track[data-fx-ext]").forEach((t) => t.remove());
+
+        if (entry.file) {
+          movi.src = entry.file; // Direct chunked FileSource (no server upload)
+        } else {
+          movi.src = entry.url;
+        }
+        try { movi.play(); } catch (_) {}
+        renderVideoQueue();
+      }
+
+      function addVideoFiles(fileList) {
+        const files = Array.from(fileList || []);
+        if (!files.length) return;
+        const start = videoQueue.length;
+        files.forEach((f) => videoQueue.push({ name: f.name, size: f.size, file: f }));
+        videoIdx = start;
+        switchTab("video");
+        loadVideoEntry(videoQueue[videoIdx]);
+      }
+
+      function renderVideoQueue() {
+        const card = $("videoQueueCard");
+        const list = $("videoQueueList");
+        card.style.display = videoQueue.length ? "block" : "none";
+        $("videoQueueCount").textContent = videoQueue.length + " file" + (videoQueue.length === 1 ? "" : "s");
+        list.innerHTML = "";
+        videoQueue.forEach((item, i) => {
+          const row = document.createElement("div");
+          row.className = "list-item" + (i === videoIdx ? " active" : "");
+          row.innerHTML = `
+            <div class="item-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2"><polygon points="6 4 20 12 6 20 6 4"/></svg></div>
+            <div class="item-info">
+              <div class="item-title"></div>
+              <div class="item-sub"></div>
+            </div>`;
+          row.querySelector(".item-title").textContent = item.name;
+          row.querySelector(".item-sub").textContent = item.size ? formatBytes(item.size) : "Network Stream";
+          row.addEventListener("click", () => { videoIdx = i; loadVideoEntry(item); });
+          list.appendChild(row);
+        });
+      }
+
+      $("loadVideosBtn").addEventListener("click", () => $("videoFileInput").click());
+      $("emptyVideoStage").addEventListener("click", () => $("videoFileInput").click());
+      $("videoFileInput").addEventListener("change", (e) => { addVideoFiles(e.target.files); e.target.value = ""; });
+
+      // Drag & Drop support on desktop
+      ["dragenter", "dragover"].forEach((ev) => {
+        $("videoDropZone").addEventListener(ev, (e) => { e.preventDefault(); });
+      });
+      $("videoDropZone").addEventListener("drop", (e) => {
+        e.preventDefault();
+        if (e.dataTransfer && e.dataTransfer.files.length) addVideoFiles(e.dataTransfer.files);
+      });
+
+      // Multi-audio tracks populated when Movi finishes demuxing
+      movi.addEventListener("loadeddata", () => {
+        try {
+          if (typeof movi.getAudioLangs === "function") {
+            const langs = movi.getAudioLangs() || [];
+            const sel = $("audioTrackSelect");
+            if (langs.length > 1) {
+              sel.innerHTML = "";
+              langs.forEach((t, idx) => {
+                const opt = document.createElement("option");
+                opt.value = t.lang || String(idx);
+                opt.textContent = "Audio: " + (t.label || t.lang || ("Track " + (idx + 1)));
+                if (t.active) opt.selected = true;
+                sel.appendChild(opt);
+              });
+              sel.style.display = "inline-block";
+            }
+          }
+        } catch (_) {}
+      });
+
+      $("audioTrackSelect").addEventListener("change", (e) => {
+        try {
+          if (typeof movi.selectAudioLang === "function") {
+            movi.selectAudioLang(e.target.value);
+            showToast("Audio track switched");
+          }
+        } catch (_) {}
+      });
+
+      movi.addEventListener("filerevoked", () => {
+        showToast("File access expired — please re-pick video");
+      });
+
+      // External SRT/VTT subtitles
+      function srtToVtt(text) {
+        const cleaned = text.replace(/\r+/g, "").trim();
+        if (cleaned.startsWith("WEBVTT")) return cleaned;
+        return "WEBVTT\n\n" + cleaned.replace(/(\d{2}:\d{2}:\d{2}),(\d{3})/g, "$1.$2");
+      }
+
+      $("loadSubBtn").addEventListener("click", () => $("subFileInput").click());
+      $("subFileInput").addEventListener("change", async (e) => {
+        const file = e.target.files && e.target.files[0];
+        e.target.value = "";
+        if (!file) return;
+        const raw = await file.text();
+        const vtt = srtToVtt(raw);
+        if (activeSubUrl) URL.revokeObjectURL(activeSubUrl);
+        activeSubUrl = URL.createObjectURL(new Blob([vtt], { type: "text/vtt" }));
+        movi.querySelectorAll("track[data-fx-ext]").forEach((t) => t.remove());
+        const tr = document.createElement("track");
+        tr.setAttribute("data-fx-ext", "1");
+        tr.kind = "subtitles";
+        tr.label = file.name;
+        tr.srclang = "en";
+        tr.src = activeSubUrl;
+        tr.default = true;
+        movi.appendChild(tr);
+        showToast("Subtitle loaded: " + file.name);
+      });
+
+      function nudgeSub(delta) {
+        subDelay = Math.round((subDelay + delta) * 10) / 10;
+        movi.setAttribute("subtitledelay", String(subDelay));
+        showToast("Subtitle delay: " + (subDelay >= 0 ? "+" : "") + subDelay.toFixed(1) + "s");
+      }
+      $("subMinusBtn").addEventListener("click", () => nudgeSub(-0.1));
+      $("subPlusBtn").addEventListener("click", () => nudgeSub(0.1));
+
+      $("decoderToggleBtn").addEventListener("click", () => {
+        swForced = !swForced;
+        movi.setAttribute("sw", swForced ? "true" : "auto");
+        $("decoderToggleBtn").textContent = swForced ? "Decoder: SW" : "Decoder: Auto";
+        $("decoderBadge").textContent = swForced ? "SW" : "AUTO";
+        showToast(swForced ? "Software decoding forced" : "Auto HW/SW decoding");
+      });
+
+      $("aspectBtn").addEventListener("click", () => {
+        aspectIdx = (aspectIdx + 1) % aspects.length;
+        const mode = aspects[aspectIdx];
+        movi.style.objectFit = mode;
+        $("aspectBtn").textContent = "Fit: " + mode.charAt(0).toUpperCase() + mode.slice(1);
+        showToast("Aspect: " + mode);
+      });
+
+      $("videoSpeedBtn").addEventListener("click", () => {
+        vSpeedIdx = (vSpeedIdx + 1) % speeds.length;
+        const rate = speeds[vSpeedIdx];
+        try { movi.playbackRate = rate; } catch (_) {}
+        $("videoSpeedBtn").textContent = rate + "x";
+        showToast("Speed: " + rate + "x");
+      });
+
+      // ================= AUDIO ENGINE (HI-FI + 10-BAND EQ + 200% BOOST) =================
+      const audioEl = $("audioEl");
+      const audioQueue = [];
+      let audioIdx = -1;
+      let shuffleOn = false;
+      let repeatMode = 0; // 0 off, 1 all, 2 one
+      let boostPct = 100;
+      let aSpeedIdx = 2;
+      let sleepEndAt = 0;
+      let sleepInterval = null;
+
+      // Lazy Web Audio graph — engaged ONLY when user changes EQ or Boost > 100%
+      // Keeps native <audio> untouched by default for reliable iOS lock-screen play
+      const EQ_FREQS = [31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];
+      const EQ_LABELS = ["31", "62", "125", "250", "500", "1k", "2k", "4k", "8k", "16k"];
+      const EQ_PRESETS = {
+        Flat: [0,0,0,0,0,0,0,0,0,0],
+        Cinema: [4,3,2,0,-1,1,2,3,4,3],
+        Bass: [7,6,4,2,0,0,0,1,1,0],
+        Vocal: [-2,-2,0,2,5,5,4,2,0,-1],
+        Night: [-4,-2,1,3,4,4,2,0,-2,-4],
+        Rock: [5,4,2,-1,-2,1,3,4,5,4],
+        Treble: [-1,-1,0,0,1,2,4,5,6,6]
+      };
+      let eqValues = [0,0,0,0,0,0,0,0,0,0];
+      let audioCtx = null, gainNode = null, eqFilters = [];
+
+      function ensureWebAudio() {
+        if (audioCtx) {
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          return;
+        }
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        audioCtx = new Ctx();
+        const src = audioCtx.createMediaElementSource(audioEl);
+        let prev = src;
+        eqFilters = EQ_FREQS.map((freq, idx) => {
+          const f = audioCtx.createBiquadFilter();
+          f.type = "peaking";
+          f.frequency.value = freq;
+          f.Q.value = 1.2;
+          f.gain.value = eqValues[idx];
+          prev.connect(f);
+          prev = f;
+          return f;
+        });
+        gainNode = audioCtx.createGain();
+        gainNode.gain.value = boostPct / 100;
+        prev.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+      }
+
+      function applyEqAndBoost() {
+        const needsGraph = boostPct > 100 || eqValues.some((v) => Math.abs(v) >= 0.1);
+        if (needsGraph) ensureWebAudio();
+        if (gainNode) gainNode.gain.value = boostPct / 100;
+        eqFilters.forEach((f, i) => { f.gain.value = eqValues[i]; });
+      }
+
+      function buildEqUi() {
+        const presetsBox = $("eqPresets");
+        presetsBox.innerHTML = "";
+        Object.keys(EQ_PRESETS).forEach((name) => {
+          const b = document.createElement("button");
+          b.className = "btn sm";
+          b.textContent = name;
+          b.addEventListener("click", () => {
+            eqValues = [...EQ_PRESETS[name]];
+            renderEqSliders();
+            applyEqAndBoost();
+            showToast("EQ: " + name);
+          });
+          presetsBox.appendChild(b);
+        });
+        renderEqSliders();
+      }
+
+      function renderEqSliders() {
+        const box = $("eqSliders");
+        box.innerHTML = "";
+        EQ_LABELS.forEach((lbl, idx) => {
+          const wrap = document.createElement("div");
+          wrap.className = "eq-band";
+          const val = eqValues[idx];
+          wrap.innerHTML = `
+            <div class="eq-label"><span>${lbl}Hz</span><span id="eqVal${idx}">${val >= 0 ? "+" : ""}${val}dB</span></div>
+            <input type="range" class="glow-range" min="-12" max="12" step="1" value="${val}" />`;
+          wrap.querySelector("input").addEventListener("input", (e) => {
+            eqValues[idx] = Number(e.target.value);
+            $("eqVal" + idx).textContent = (eqValues[idx] >= 0 ? "+" : "") + eqValues[idx] + "dB";
+            applyEqAndBoost();
+          });
+          box.appendChild(wrap);
+        });
+      }
+      buildEqUi();
+
+      $("toggleEqBtn").addEventListener("click", () => {
+        const d = $("eqDrawer");
+        d.style.display = d.style.display === "none" ? "block" : "none";
+      });
+
+      function fmtTime(sec) {
+        if (!isFinite(sec) || sec < 0) return "00:00";
+        const s = Math.floor(sec);
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const r = s % 60;
+        const pad = (n) => String(n).padStart(2, "0");
+        return h > 0 ? `${h}:${pad(m)}:${pad(r)}` : `${pad(m)}:${pad(r)}`;
+      }
+
+      function playIconSvg(playing) {
+        return playing
+          ? '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>'
+          : '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
+      }
+
+      function syncPlayButtons() {
+        const playing = !audioEl.paused && !audioEl.ended;
+        $("audioPlayBtn").innerHTML = playIconSvg(playing);
+        $("miniPlayBtn").innerHTML = playIconSvg(playing);
+        updateMiniBar();
+      }
+
+      function updateMiniBar() {
+        const active = audioIdx >= 0 && currentTab !== "audio";
+        $("miniBar").classList.toggle("show", active);
+        if (active && audioQueue[audioIdx]) {
+          $("miniTitle").textContent = audioQueue[audioIdx].title;
+          $("miniSub").textContent = audioEl.paused ? "Paused • Tap to open" : "Playing • Tap to open";
+        }
+      }
+
+      function loadAudioIndex(idx) {
+        if (idx < 0 || idx >= audioQueue.length) return;
+        try { movi.pause(); } catch (_) {}
+        audioIdx = idx;
+        const item = audioQueue[idx];
+        audioEl.src = item.url;
+        audioEl.playbackRate = speeds[aSpeedIdx];
+        audioEl.loop = repeatMode === 2;
+        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+        audioEl.play().catch(() => {});
+        $("audioTitle").textContent = item.title;
+        $("audioSub").textContent = formatBytes(item.size) + " • Hi-Fi Audio";
+        updateMediaSession(item.title);
+        renderAudioQueue();
+        syncPlayButtons();
+      }
+
+      function updateMediaSession(title) {
+        if (!("mediaSession" in navigator)) return;
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: title,
+          artist: "FX Player Pro"
+        });
+        navigator.mediaSession.setActionHandler("play", () => audioEl.play());
+        navigator.mediaSession.setActionHandler("pause", () => audioEl.pause());
+        navigator.mediaSession.setActionHandler("previoustrack", () => playPrevAudio());
+        navigator.mediaSession.setActionHandler("nexttrack", () => playNextAudio());
+      }
+
+      function playNextAudio() {
+        if (!audioQueue.length) return;
+        if (shuffleOn && audioQueue.length > 1) {
+          let r = audioIdx;
+          while (r === audioIdx) r = Math.floor(Math.random() * audioQueue.length);
+          loadAudioIndex(r);
+        } else if (audioIdx < audioQueue.length - 1) {
+          loadAudioIndex(audioIdx + 1);
+        } else if (repeatMode === 1) {
+          loadAudioIndex(0);
+        }
+      }
+
+      function playPrevAudio() {
+        if (!audioQueue.length) return;
+        if (audioEl.currentTime > 4) { audioEl.currentTime = 0; return; }
+        if (audioIdx > 0) loadAudioIndex(audioIdx - 1);
+        else if (repeatMode === 1) loadAudioIndex(audioQueue.length - 1);
+      }
+
+      function renderAudioQueue() {
+        const box = $("audioQueueList");
+        $("audioQueueCount").textContent = audioQueue.length + " track" + (audioQueue.length === 1 ? "" : "s");
+        if (!audioQueue.length) {
+          box.innerHTML = '<div class="item-sub">Tap "Load Audio Files" to add songs or podcasts.</div>';
+          return;
+        }
+        box.innerHTML = "";
+        audioQueue.forEach((item, i) => {
+          const row = document.createElement("div");
+          row.className = "list-item" + (i === audioIdx ? " active" : "");
+          row.innerHTML = `
+            <div class="item-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div>
+            <div class="item-info"><div class="item-title"></div><div class="item-sub"></div></div>`;
+          row.querySelector(".item-title").textContent = item.title;
+          row.querySelector(".item-sub").textContent = formatBytes(item.size);
+          row.addEventListener("click", () => loadAudioIndex(i));
+          box.appendChild(row);
+        });
+      }
+
+      $("loadAudioBtn").addEventListener("click", () => $("audioFileInput").click());
+      $("audioFileInput").addEventListener("change", (e) => {
+        const files = Array.from(e.target.files || []);
+        e.target.value = "";
+        if (!files.length) return;
+        const start = audioQueue.length;
+        files.forEach((f) => {
+          audioQueue.push({
+            title: f.name.replace(/\.[^.]+$/, ""),
+            size: f.size,
+            url: URL.createObjectURL(f)
+          });
+        });
+        switchTab("audio");
+        loadAudioIndex(start);
+      });
+
+      $("audioPlayBtn").addEventListener("click", () => {
+        if (audioIdx < 0) { $("audioFileInput").click(); return; }
+        if (audioEl.paused) audioEl.play(); else audioEl.pause();
+      });
+      $("audioPrevBtn").addEventListener("click", playPrevAudio);
+      $("audioNextBtn").addEventListener("click", playNextAudio);
+      $("shuffleBtn").addEventListener("click", () => {
+        shuffleOn = !shuffleOn;
+        $("shuffleBtn").classList.toggle("on", shuffleOn);
+        showToast(shuffleOn ? "Shuffle ON" : "Shuffle OFF");
+      });
+      $("repeatBtn").addEventListener("click", () => {
+        repeatMode = (repeatMode + 1) % 3;
+        audioEl.loop = repeatMode === 2;
+        $("repeatBtn").classList.toggle("on", repeatMode > 0);
+        showToast(["Repeat Off", "Repeat All", "Repeat One"][repeatMode]);
+      });
+
+      $("audioSpeedBtn").addEventListener("click", () => {
+        aSpeedIdx = (aSpeedIdx + 1) % speeds.length;
+        audioEl.playbackRate = speeds[aSpeedIdx];
+        $("audioSpeedBtn").textContent = speeds[aSpeedIdx] + "x";
+      });
+
+      const boosts = [100, 125, 150, 175, 200];
+      $("boostBtn").addEventListener("click", () => {
+        const next = boosts[(boosts.indexOf(boostPct) + 1) % boosts.length];
+        boostPct = next;
+        applyEqAndBoost();
+        $("boostBtn").textContent = "Boost: " + boostPct + "%";
+        showToast(boostPct > 100 ? "Sound Boost: " + boostPct + "%" : "Normal Volume (100%)");
+      });
+
+      const sleepOptions = [0, 15, 30, 45, 60];
+      let sleepIdx = 0;
+      $("sleepBtn").addEventListener("click", () => {
+        sleepIdx = (sleepIdx + 1) % sleepOptions.length;
+        const mins = sleepOptions[sleepIdx];
+        clearInterval(sleepInterval);
+        if (!mins) {
+          sleepEndAt = 0;
+          $("sleepBtn").textContent = "Sleep: Off";
+          showToast("Sleep timer off");
+          return;
+        }
+        sleepEndAt = Date.now() + mins * 60000;
+        $("sleepBtn").textContent = "Sleep: " + mins + "m";
+        showToast("Sleep timer: " + mins + " min");
+        sleepInterval = setInterval(() => {
+          const left = Math.ceil((sleepEndAt - Date.now()) / 1000);
+          if (left <= 0) {
+            clearInterval(sleepInterval);
+            audioEl.pause();
+            try { movi.pause(); } catch (_) {}
+            $("sleepBtn").textContent = "Sleep: Off";
+            showToast("Sleep timer paused playback");
+          } else {
+            $("sleepBtn").textContent = "Sleep: " + Math.ceil(left / 60) + "m";
+          }
+        }, 1000);
+      });
+
+      audioEl.addEventListener("timeupdate", () => {
+        if (!isFinite(audioEl.duration) || audioEl.duration <= 0) return;
+        $("audioScrubber").max = audioEl.duration;
+        $("audioScrubber").value = audioEl.currentTime;
+        $("audioCurTime").textContent = fmtTime(audioEl.currentTime);
+        $("audioDurTime").textContent = fmtTime(audioEl.duration);
+      });
+      $("audioScrubber").addEventListener("input", (e) => {
+        audioEl.currentTime = Number(e.target.value);
+      });
+      audioEl.addEventListener("play", syncPlayButtons);
+      audioEl.addEventListener("pause", syncPlayButtons);
+      audioEl.addEventListener("ended", () => { if (repeatMode !== 2) playNextAudio(); });
+
+      // Mini Bar wiring
+      $("miniExpand").addEventListener("click", () => switchTab("audio"));
+      $("miniExpandText").addEventListener("click", () => switchTab("audio"));
+      $("miniPlayBtn").addEventListener("click", () => { if (audioEl.paused) audioEl.play(); else audioEl.pause(); });
+      $("miniNextBtn").addEventListener("click", playNextAudio);
+      $("miniCloseBtn").addEventListener("click", () => {
+        audioEl.pause();
+        audioEl.removeAttribute("src");
+        audioIdx = -1;
+        updateMiniBar();
+        renderAudioQueue();
+      });
+
+      // ================= NETWORK STREAMS =================
+      function loadStreams() {
+        try { return JSON.parse(localStorage.getItem("fx_web_streams") || "[]"); }
+        catch (_) { return []; }
+      }
+      function saveStreams(arr) {
+        localStorage.setItem("fx_web_streams", JSON.stringify(arr.slice(0, 20)));
+      }
+      function renderStreams() {
+        const box = $("recentStreamsList");
+        const arr = loadStreams();
+        if (!arr.length) {
+          box.innerHTML = '<div class="item-sub">No saved stream links yet.</div>';
+          return;
+        }
+        box.innerHTML = "";
+        arr.forEach((s) => {
+          const row = document.createElement("div");
+          row.className = "list-item";
+          row.innerHTML = `
+            <div class="item-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2"><polygon points="6 4 20 12 6 20 6 4"/></svg></div>
+            <div class="item-info"><div class="item-title"></div><div class="item-sub"></div></div>`;
+          row.querySelector(".item-title").textContent = s.title;
+          row.querySelector(".item-sub").textContent = s.url;
+          row.addEventListener("click", () => {
+            switchTab("video");
+            loadVideoEntry({ name: s.title, url: s.url });
+          });
+          box.appendChild(row);
+        });
+      }
+      renderStreams();
+
+      $("playStreamBtn").addEventListener("click", () => {
+        const url = $("streamUrlInput").value.trim();
+        if (!url) { showToast("Enter a stream URL first"); return; }
+        const title = $("streamTitleInput").value.trim() || url.split("/").pop() || "Network Stream";
+        const arr = loadStreams().filter((x) => x.url !== url);
+        arr.unshift({ title, url });
+        saveStreams(arr);
+        renderStreams();
+        switchTab("video");
+        loadVideoEntry({ name: title, url });
+      });
+
+      $("clearStreamsBtn").addEventListener("click", () => {
+        localStorage.removeItem("fx_web_streams");
+        renderStreams();
+        showToast("Stream history cleared");
+      });
+
+      // Register Service Worker for PWA installability
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      }
+    })();
+  </script>
+</body>
+</html>
